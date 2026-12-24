@@ -15,7 +15,8 @@ Situs: https://mandarin.id
 ## Teknologi
 
 Situs statis: HTML, CSS, dan JavaScript biasa, tanpa server, database, atau proses build.
-Situs dipasang di hosting cPanel; cukup unggah semua berkas ke folder web.
+Situs di-hosting di **GitHub Pages** langsung dari cabang `main` repo ini (domain diatur lewat berkas `CNAME`).
+Setiap push ke `main` otomatis tayang di https://mandarin.id dalam 1–2 menit.
 
 ## Isi berkas
 
@@ -34,45 +35,42 @@ Situs dipasang di hosting cPanel; cukup unggah semua berkas ke folder web.
 
 ## Cara memasang
 
+### GitHub Pages (hosting utama)
+1. Repo → **Settings → Pages** → *Build and deployment*: Source **Deploy from a branch**,
+   Branch **`main`**, folder **`/ (root)`** → Save.
+2. *Custom domain* berisi `mandarin.id` (dibaca dari berkas `CNAME`), lalu centang
+   **Enforce HTTPS** setelah sertifikat terbit.
+3. DNS di pengelola domain .id:
+   - `A` record `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+     (hapus `A` record lama yang mengarah ke hosting cPanel)
+   - opsional `AAAA` record `@` → `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - `CNAME` `www` → `qviu.github.io`
+4. Disarankan: verifikasi domain di **Settings akun → Pages → Add a domain** (record TXT)
+   agar domain tidak bisa dipakai repo orang lain.
+
+`.htaccess` dan `_headers` tidak dipakai GitHub Pages (diabaikan oleh Jekyll); keduanya
+disimpan untuk cadangan hosting lain.
+
+### Cadangan: cPanel
 Buat paket unggahan dari isi repo ini (tanpa `.git` dan README):
 
 ```bash
-zip -r mandarin.id.zip . -x '.git/*' '.gitignore' README.md '*.zip'
+zip -r mandarin.id.zip . -x '.git/*' '.gitignore' README.md CNAME '*.zip'
 ```
 
-### A. cPanel (hosting biasa)
-1. Masuk cPanel → **File Manager** → buka `public_html` (atau folder domain mandarin.id).
-2. **Upload** `mandarin.id.zip`, klik kanan → **Extract**. Pastikan `index.html`
-   berada langsung di `public_html`, bukan di subfolder.
-3. Aktifkan **Show Hidden Files** untuk memastikan `.htaccess` ikut terunggah.
-4. cPanel → **SSL/TLS Status** → jalankan **AutoSSL** agar HTTPS aktif
-   (`.htaccess` mengalihkan semua pengunjung ke `https://mandarin.id`).
-
-### B. Netlify / Cloudflare Pages / Vercel
-Seret-lepas folder ini ke dasbor (atau hubungkan repositori Git). Tidak ada
-perintah build; folder publikasi = akar folder ini.
-
-### C. GitHub Pages
-Unggah berkas ke repositori, aktifkan Pages dari cabang `main`, lalu tambahkan
-berkas `CNAME` berisi `mandarin.id`.
-
-### DNS
-Arahkan domain di pengelola domain (.id):
-- `A` record `@` → IP hosting Anda (cPanel), atau ikuti petunjuk Netlify/Cloudflare.
-- `CNAME` `www` → `mandarin.id`.
+Lalu cPanel → **File Manager** → `public_html` → Upload → Extract (aktifkan
+**Show Hidden Files** agar `.htaccess` ikut), jalankan **AutoSSL**, dan arahkan `A` record `@`
+kembali ke IP hosting cPanel.
 
 ## Setelah online
 - Daftarkan situs di **Google Search Console** dan kirim `https://mandarin.id/sitemap.xml`.
 - Cek pratinjau tautan di https://www.opengraph.xyz atau Facebook Sharing Debugger.
 
-## Pembaruan HSK 1–6 (20 Desember 2026)
-Unggah `mandarin.id-update.zip` ke folder situs lalu **Extract** dan pilih timpa (overwrite).
-Isinya: `index.html`, `style.css`, `app.js`, dan folder `hsk/`. Berkas lain tidak berubah.
-
 ## Memperbarui situs
 - Kosakata HSK 1 & dialog ada di `data.js`; HSK 2–6 di `hsk/hskN.json` (format `[hanzi, pinyin, arti]`, suku kata dipisah `-`); tampilan di `style.css`; logika di `app.js`.
+- Ubah berkas lalu push ke `main`; GitHub Pages menayangkannya otomatis.
 - Setelah mengubah CSS/JS, naikkan angka versi di `index.html`
-  (`style.css?v=1` → `?v=2`, dst.) agar pengunjung tidak melihat versi lama dari cache.
+  (`style.css?v=2` → `?v=3`, dst.) agar pengunjung tidak melihat versi lama dari cache.
 - Ubah `<lastmod>` di `sitemap.xml` bila isi berubah.
 
 ## Catatan
